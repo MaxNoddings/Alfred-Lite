@@ -175,6 +175,12 @@ in the yml:
 
 Both commit the trade log back to the repo. Keys are stored as encrypted repo secrets.
 
+**Trade alerts:** every executed trade (Alfred's own decisions and automatic
+stop/trailing exits) posts to a Discord channel via the `DISCORD_WEBHOOK_URL` secret,
+as a color-coded card with Alfred's reasoning. Alerts are sent after orders are placed
+and logged, time out after 10 seconds, and never raise, so a Discord outage can't
+affect trading. Unset the secret to turn them off.
+
 ## Dev tools
 
 `scripts/` holds read-only helpers: `preview.py` (live signals), `brain_demo.py`

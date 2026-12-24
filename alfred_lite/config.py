@@ -152,6 +152,9 @@ ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 ALPACA_API_KEY = os.getenv("ALPACA_API_KEY")
 ALPACA_SECRET_KEY = os.getenv("ALPACA_SECRET_KEY")
 ALPACA_PAPER = os.getenv("ALPACA_PAPER", "true").lower() == "true"
+# Trade alerts (notify.py): every executed trade posts to this Discord webhook.
+# Unset = alerts off. A GitHub Actions secret in CI; .env locally (gitignored).
+DISCORD_WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL")
 
 # ── Logging ──────────────────────────────────────────────────────────────────
 # Live (alpaca) log is committed back from the runner; the sim log stays local.
@@ -192,6 +195,7 @@ def summary() -> str:
         f"cooldown      : {COOLDOWN_MINUTES} min",
         f"stop / trail  : -{STOP_LOSS_PCT:.0%} stop | arm +{TRAIL_ACTIVATE_PCT:.0%}, "
         f"give back {TRAIL_GIVEBACK_PCT:.0%}",
+        f"trade alerts  : {'discord' if DISCORD_WEBHOOK_URL else 'off'}",
         f"keys set      : {keys_set}",
     ]
     return "\n".join(lines)

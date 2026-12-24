@@ -8,7 +8,7 @@ import datetime as dt
 import logging
 
 from alfred_lite import broker as bk
-from alfred_lite import brain, config, data, executor, logbook, risk, signals, universe
+from alfred_lite import brain, config, data, executor, logbook, notify, risk, signals, universe
 
 log = logging.getLogger(__name__)
 
@@ -73,6 +73,7 @@ def main(risk_only: bool = False) -> None:
             for r in executed:
                 r["equity"], r["cash"] = round(post.equity, 2), round(post.cash, 2)
             logbook.append(executed)
+            notify.post_trades(executed)   # after logging: an alert can never delay an order
         print(f"\nrisk sweep: {len(executed)} exit(s)" + (":" if executed else " — all clear"))
         for r in executed:
             print(f"  {r['side'].upper():<4} {r['ticker']:<5} ${r['notional']:>10,.2f}   {r['reasoning']}")
@@ -120,6 +121,7 @@ def main(risk_only: bool = False) -> None:
             r["equity"] = round(post.equity, 2)
             r["cash"] = round(post.cash, 2)
         logbook.append(executed)
+        notify.post_trades(executed)       # after logging: an alert can never delay an order
 
     print(f"\nexecuted {len(executed)} order(s):")
     if executed:
