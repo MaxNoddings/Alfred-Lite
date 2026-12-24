@@ -138,6 +138,15 @@ def main(risk_only: bool = False) -> None:
 
 
 if __name__ == "__main__":
+    import os
     import sys
 
-    main(risk_only="--risk-only" in sys.argv)
+    try:
+        main(risk_only="--risk-only" in sys.argv)
+    except Exception as exc:
+        # In CI, the workflow's run-health alert (scripts/run_alert.sh) reads this to
+        # say WHAT broke, not just that something did. Re-raised: the run still fails.
+        if os.getenv("ALFRED_ERROR_FILE"):
+            with open(os.environ["ALFRED_ERROR_FILE"], "w") as f:
+                f.write(f"{type(exc).__name__}: {exc}"[:500])
+        raise

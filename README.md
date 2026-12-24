@@ -181,6 +181,13 @@ as a color-coded card with Alfred's reasoning. Alerts are sent after orders are 
 and logged, time out after 10 seconds, and never raise, so a Discord outage can't
 affect trading. Unset the secret to turn them off.
 
+**Run-health alerts:** the same channel gets one message when a workflow starts
+failing (with the error, if Alfred's code crashed) and one when it recovers, and
+nothing in between, so a persistent fault can't flood the channel
+(`scripts/run_alert.sh`, the last step of both workflows). It can't see runs that never
+start, such as an expired cron-job.org token; cron-job.org's own failure notifications
+cover that.
+
 ## Dev tools
 
 `scripts/` holds read-only helpers: `preview.py` (live signals), `brain_demo.py`

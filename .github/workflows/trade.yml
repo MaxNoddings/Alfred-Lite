@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write                  # to commit trades.csv back to the repo
+  actions: read                    # run-health alert reads this workflow's recent runs
 
 concurrency:
   group: alfred-lite               # never let two runs overlap
@@ -35,6 +36,7 @@ jobs:
           ALPACA_PAPER: "true"
           BROKER: alpaca
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ALFRED_ERROR_FILE: ${{ runner.temp }}/alfred-error.txt   # crash note for the alert
         run: python main.py
 
       - name: Commit trade log
@@ -54,3 +56,15 @@ jobs:
           else
             echo "no new trades to log"
           fi
+
+      - name: Run-health alert (Discord)
+        if: ${{ !cancelled() }}          # runs whether the earlier steps passed or failed
+        continue-on-error: true          # an alerting hiccup must never fail the run itself
+        env:
+          JOB_STATUS: ${{ job.status }}
+          RUN_LABEL: Trade run
+          WORKFLOW_FILE: trade.yml
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_TOKEN: ${{ github.token }}
+          ALFRED_ERROR_FILE: ${{ runner.temp }}/alfred-error.txt
+        run: bash scripts/run_alert.sh
