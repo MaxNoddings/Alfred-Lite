@@ -49,7 +49,6 @@ def _execute(broker, orders: list[dict], market_note: str) -> list[dict]:
 
 
 def main(risk_only: bool = False) -> None:
-    raise RuntimeError("Deliberate test failure on a throwaway branch, checking Discord failure alerts. Safe to ignore.")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     print("=" * 60)
     print(f"  🤵  ALFRED LITE{'  ·  risk sweep' if risk_only else ''}")
